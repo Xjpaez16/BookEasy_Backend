@@ -7,7 +7,7 @@ import { DrizzleReminderContextLookup } from './adapters/persistence/reminder-co
 import { RedisReminderQueue } from './adapters/queue/redis-reminder-queue';
 import {
   WhatsAppCloudSender,
-  ConsoleReminderEmailSender,
+  createEmailSender,
 } from './adapters/channels/senders';
 
 /** Wires the concrete adapters the reminder use cases + worker depend on. */
@@ -18,7 +18,7 @@ export function createNotificationsContainer() {
     notifications: new DrizzleNotificationRepository(db),
     queue: new RedisReminderQueue(redis),
     whatsapp: new WhatsAppCloudSender(config),
-    email: new ConsoleReminderEmailSender(config.NODE_ENV === 'production'),
+    email: createEmailSender(config),
     context: new DrizzleReminderContextLookup(db),
     ids: new UuidGenerator(),
     clock: new SystemClock(),
